@@ -22,6 +22,10 @@
   .buttons { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr; gap: 12px; }
   .buttons button { width: 100%; }
   @media screen and (min-width: 600px) { .buttons { grid-template-columns: repeat(3, 1fr); } }
+  #inApp { grid-column: 1 / -1; padding: 12px; background: #fff3cd; border: 1px solid #c9a227; border-radius: 4px; }
+  #inApp[hidden] { display: none; }
+  #inApp p { margin: 0 0 8px; }
+  #inApp button { width: 100%; margin-bottom: 8px; }
   .sheet { padding: 18px; }
   svg { display: block; width: 100%; height: auto; }
   svg text { font-size: 22px; fill: #000; }
@@ -41,12 +45,18 @@
 <body>
 
 <div class="panel">
+  <div id="inApp" role="alert" hidden>
+    <p>ফেসবুক/মেসেঞ্জারের ভেতরে <b>প্রিন্ট ও JPEG সেভ কাজ করে না</b>। পেইজটি Chrome বা Safari-তে খুলুন।</p>
+    <button type="button" id="openChrome">🌐 Chrome-এ খুলুন</button>
+    <button type="button" id="copyLink">🔗 লিংক কপি করুন</button>
+    <p>বাটনে কাজ না হলে ওপরের কোণের <b>⋮</b> বা <b>⋯</b> চেপে <b>Open in browser</b> বেছে নিন।</p>
+  </div>
   <label>Class<input data-target="vClass" data-max="88"></label>
   <label>Time<input type="time" data-target="vTime" data-max="88"></label>
   <label>Station From<input data-target="vStation" data-max="150"></label>
   <label>Date<input type="date" data-target="vDate" data-max="150"></label>
   <label class="wide">Originator's No<textarea id="tOrig" rows="3" autocapitalize="characters" spellcheck="false"></textarea></label>
-  <label class="wide">Massage No<textarea id="tMsg" rows="3"></textarea></label>
+  <label class="wide">Message No<textarea id="tMsg" rows="3"></textarea></label>
   <label class="wide">Details<textarea id="tDetails" rows="10"></textarea></label>
   <div id="warn" role="alert"></div>
   <div class="buttons">
@@ -161,7 +171,7 @@
     return lines;
   }
 
-  // Originator's No, one blank row, then Massage No with Details on the next row
+  // Originator's No, one blank row, then Message No with Details on the next row
   function updateBody() {
     var label = document.getElementById('origLabel');
     var origX = 82 + label.getComputedTextLength() + 12;
@@ -290,6 +300,28 @@
     redraw();
     save();
   });
+
+  // Facebook, Messenger and Instagram open links in their own browser, which blocks saving and printing
+  var ua = navigator.userAgent;
+  if (/FBAN|FBAV|FB_IAB|FBIOS|Instagram/.test(ua)) {
+    var box = document.getElementById('inApp');
+    box.hidden = false;
+    var chrome = document.getElementById('openChrome');
+    if (!/Android/.test(ua)) chrome.hidden = true;
+    chrome.addEventListener('click', function () {
+      location.href = 'intent://' + location.host + location.pathname +
+        '#Intent;scheme=https;package=com.android.chrome;end';
+    });
+    document.getElementById('copyLink').addEventListener('click', function () {
+      var button = this;
+      var url = location.href.split('#')[0];
+      function failed() { window.prompt('লিংকটি কপি করুন', url); }
+      if (!navigator.clipboard) return failed();
+      navigator.clipboard.writeText(url).then(function () {
+        button.textContent = '✅ কপি হয়েছে, Chrome-এ পেস্ট করুন';
+      }, failed);
+    });
+  }
 </script>
 </body>
 </html>
