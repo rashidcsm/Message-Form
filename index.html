@@ -37,7 +37,7 @@
   .switch input:checked ~ .state::after { content: "হ্যাঁ"; }
   .sheet { padding: 18px; }
   svg { display: block; width: 100%; height: auto; }
-  svg text { font-size: 22px; fill: #000; stroke: #000; stroke-width: 0.45px; }
+  svg text { font-size: 24px; fill: #000; stroke: #000; stroke-width: 0.45px; }
   svg .c { text-anchor: middle; }
   svg .end { text-anchor: end; }
 
@@ -80,13 +80,13 @@
 
 <div class="sheet">
 <svg viewBox="0 0 1062 840" xmlns="http://www.w3.org/2000/svg">
-  <text x="505" y="30" class="c">BANGLADESH RAILWAY</text>
-  <text x="505" y="58" class="c">IS THIS TELEGRAM. NECESSARY. IF SO MAKE IT SHORT</text>
-  <text x="815" y="28">B.R.SN-243</text>
-  <text x="1058" y="48" class="end">(Combined)</text>
-  <text x="848" y="72">L.T.1</text>
+  <text x="450" y="30" class="c">BANGLADESH RAILWAY</text>
+  <text x="450" y="58" class="c">IS THIS TELEGRAM. NECESSARY. IF SO MAKE IT SHORT</text>
+  <text x="850" y="26" class="c">B.R.SN-243</text>
+  <text x="1061" y="47" class="end">(Combined)</text>
+  <text x="850" y="66" class="c">L.T.1</text>
   <g stroke="#000" stroke-width="1" fill="none">
-    <path d="M815 40H940" stroke-dasharray="4 2"/>
+    <path d="M780 38.5H920" stroke-width="1.5"/>
     <path d="M1 84.5H1061V214.5H1Z M1 162.5H1061"/>
     <path d="M152.5 84V162 M304.5 84V214 M455.5 84V162 M607.5 84V214 M772.5 84V214 M909.5 84V162 M152 109.5H455"/>
     <path d="M1 704.5H1061V826H1Z M531.5 704V826"/>
@@ -128,12 +128,12 @@
   <text id="vStation" class="c" x="228" y="145"></text>
   <text id="vDate" class="c" x="380" y="145"></text>
   <!-- Ruled rows, one under each line of text -->
-  <path d="M1 247.5H1061 M1 275.5H1061 M1 303.5H1061 M1 331.5H1061 M1 359.5H1061 M1 387.5H1061 M1 415.5H1061 M1 443.5H1061 M1 471.5H1061 M1 499.5H1061 M1 527.5H1061 M1 555.5H1061 M1 583.5H1061 M1 611.5H1061 M1 639.5H1061 M1 667.5H1061 M1 695.5H1061" stroke="#666" stroke-width="1.5" stroke-dasharray="8 5" fill="none"/>
+  <path d="M1 247.5H1061 M1 285.5H1061 M1 323.5H1061 M1 361.5H1061 M1 399.5H1061 M1 437.5H1061 M1 475.5H1061 M1 513.5H1061 M1 551.5H1061 M1 589.5H1061 M1 627.5H1061 M1 665.5H1061" stroke="#666" stroke-width="1.5" stroke-dasharray="8 5" fill="none"/>
   <g id="body"></g>
   <!-- ENSILE: one row above the bottom box -->
   <g id="ensile" display="none">
-    <path d="M1 690.5H902" stroke="#000" stroke-width="2" fill="none"/>
-    <text x="975" y="688" class="end">ENSILE</text>
+    <path d="M1 698.5H902" stroke="#000" stroke-width="2" fill="none"/>
+    <text x="975" y="696" class="end">ENSILE</text>
   </g>
 </svg>
 </div>
@@ -199,7 +199,7 @@
       { text: document.getElementById('tMsg').value, x: 1 },
       { text: document.getElementById('tDetails').value, x: 1 }
     ];
-    var step = 28, y = 240, last = 240;
+    var step = 38, y = 240, last = 240;   // 12 rows of 38 down to the bottom box
     body.textContent = '';
     blocks.forEach(function (block, n) {
       var text = block.text.replace(/\s+$/, '');
@@ -217,8 +217,8 @@
     });
     var ensile = document.getElementById('tEnsile').checked;
     document.getElementById('ensile').setAttribute('display', ensile ? 'inline' : 'none');
-    // The bottom box starts at 704; ENSILE takes the row at 688
-    warn.textContent = last <= (ensile ? 660 : 688) ? '' : 'লেখা এক পাতায় ধরছে না, কিছু অংশ কমান।';
+    // The bottom box starts at 704; ENSILE takes the row at 696
+    warn.textContent = last <= (ensile ? 658 : 696) ? '' : 'লেখা এক পাতায় ধরছে না, কিছু অংশ কমান।';
   }
 
   document.querySelectorAll('input[data-target]').forEach(function (input) {
@@ -248,7 +248,7 @@
     // Page styles do not travel with the image, so put them inside the copy
     var style = document.createElementNS(NS, 'style');
     style.textContent = 'text{font-family:' + getComputedStyle(document.body).fontFamily +
-      ';font-size:22px;fill:#000;stroke:#000;stroke-width:0.45px}.c{text-anchor:middle}.end{text-anchor:end}#body{white-space:pre}';
+      ';font-size:24px;fill:#000;stroke:#000;stroke-width:0.45px}.c{text-anchor:middle}.end{text-anchor:end}#body{white-space:pre}';
     copy.insertBefore(style, copy.firstChild);
 
     var img = new Image();
