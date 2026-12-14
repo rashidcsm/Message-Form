@@ -26,9 +26,18 @@
   #inApp[hidden] { display: none; }
   #inApp p { margin: 0 0 8px; }
   #inApp button { width: 100%; margin-bottom: 8px; }
+  .switch { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 16px; cursor: pointer; position: relative; }
+  .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .track { width: 52px; height: 28px; border-radius: 14px; background: #999; position: relative; transition: background .2s; }
+  .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .switch input:checked + .track { background: #0b6b3a; }
+  .switch input:checked + .track::after { left: 27px; }
+  .switch input:focus-visible + .track { outline: 2px solid #000; }
+  .state::after { content: "না"; }
+  .switch input:checked ~ .state::after { content: "হ্যাঁ"; }
   .sheet { padding: 18px; }
   svg { display: block; width: 100%; height: auto; }
-  svg text { font-size: 22px; fill: #000; }
+  svg text { font-size: 22px; fill: #000; stroke: #000; stroke-width: 0.45px; }
   svg .c { text-anchor: middle; }
   svg .end { text-anchor: end; }
 
@@ -58,6 +67,9 @@
   <label class="wide">Originator's No<textarea id="tOrig" rows="3" autocapitalize="characters" spellcheck="false"></textarea></label>
   <label class="wide">Message No<textarea id="tMsg" rows="3"></textarea></label>
   <label class="wide">Details<textarea id="tDetails" rows="10"></textarea></label>
+  <label class="switch">ENSILE বসবে?
+    <input type="checkbox" id="tEnsile" role="switch"><span class="track"></span><span class="state"></span>
+  </label>
   <div id="warn" role="alert"></div>
   <div class="buttons">
     <button type="button" onclick="window.print()">🖨️ প্রিন্ট করুন</button>
@@ -115,7 +127,14 @@
   <text id="vTime" class="c" x="107" y="148"></text>
   <text id="vStation" class="c" x="228" y="145"></text>
   <text id="vDate" class="c" x="380" y="145"></text>
+  <!-- Ruled rows, one under each line of text -->
+  <path d="M1 247.5H1061 M1 275.5H1061 M1 303.5H1061 M1 331.5H1061 M1 359.5H1061 M1 387.5H1061 M1 415.5H1061 M1 443.5H1061 M1 471.5H1061 M1 499.5H1061 M1 527.5H1061 M1 555.5H1061 M1 583.5H1061" stroke="#666" stroke-width="1.5" stroke-dasharray="8 5" fill="none"/>
   <g id="body"></g>
+  <!-- ENSILE: one row above the bottom box -->
+  <g id="ensile" display="none">
+    <path d="M1 578.5H902" stroke="#000" stroke-width="2" fill="none"/>
+    <text x="975" y="576" class="end">ENSILE</text>
+  </g>
 </svg>
 </div>
 
@@ -171,7 +190,7 @@
     return lines;
   }
 
-  // Originator's No, one blank row, then Message No with Details on the next row
+  // Originator's No, Message No and Details, each on the next row
   function updateBody() {
     var label = document.getElementById('origLabel');
     var origX = 82 + label.getComputedTextLength() + 12;
@@ -185,7 +204,7 @@
     blocks.forEach(function (block, n) {
       var text = block.text.replace(/\s+$/, '');
       if (!text) {
-        if (n === 0) y += step * 2;   // keep the row beside the label free
+        if (n === 0) y += step;   // keep the row beside the label free
         return;
       }
       text.split('\n').forEach(function (row) {
@@ -195,10 +214,11 @@
           y += step;
         });
       });
-      if (n === 0) y += step;   // blank row only after Originator's No
     });
-    // The bottom box starts at 610
-    warn.textContent = last <= 602 ? '' : 'লেখা এক পাতায় ধরছে না, কিছু অংশ কমান।';
+    var ensile = document.getElementById('tEnsile').checked;
+    document.getElementById('ensile').setAttribute('display', ensile ? 'inline' : 'none');
+    // The bottom box starts at 610; ENSILE takes the row at 576
+    warn.textContent = last <= (ensile ? 548 : 602) ? '' : 'লেখা এক পাতায় ধরছে না, কিছু অংশ কমান।';
   }
 
   document.querySelectorAll('input[data-target]').forEach(function (input) {
@@ -215,6 +235,7 @@
   document.querySelectorAll('textarea').forEach(function (area) {
     area.addEventListener('input', updateBody);
   });
+  document.getElementById('tEnsile').addEventListener('change', updateBody);
   updateBody();
   document.fonts.ready.then(updateBody);
 
@@ -227,7 +248,7 @@
     // Page styles do not travel with the image, so put them inside the copy
     var style = document.createElementNS(NS, 'style');
     style.textContent = 'text{font-family:' + getComputedStyle(document.body).fontFamily +
-      ';font-size:22px;fill:#000}.c{text-anchor:middle}.end{text-anchor:end}#body{white-space:pre}';
+      ';font-size:22px;fill:#000;stroke:#000;stroke-width:0.45px}.c{text-anchor:middle}.end{text-anchor:end}#body{white-space:pre}';
     copy.insertBefore(style, copy.firstChild);
 
     var img = new Image();
@@ -271,13 +292,14 @@
   }
   function save() {
     var data = {};
-    boxes.forEach(function (box) { data[keyOf(box)] = box.value; });
+    boxes.forEach(function (box) { data[keyOf(box)] = box.type === 'checkbox' ? box.checked : box.value; });
     try { localStorage.setItem(KEY, JSON.stringify(data)); }
     catch (e) { warn.textContent = 'এই ব্রাউজারে লেখা সংরক্ষণ করা যাচ্ছে না।'; }
   }
   try {
     var saved = JSON.parse(localStorage.getItem(KEY)) || {};
-    boxes.forEach(function (box) { box.value = saved[keyOf(box)] || ''; });
+    boxes.forEach(function (box) { if (box.type === 'checkbox') box.checked = !!saved[keyOf(box)];
+      else box.value = saved[keyOf(box)] || ''; });
     redraw();
   } catch (e) {}
   boxes.forEach(function (box) {
@@ -296,7 +318,10 @@
       return;
     }
     clearButton.textContent = label;
-    boxes.forEach(function (box) { box.value = ''; });
+    boxes.forEach(function (box) {
+      if (box.type === 'checkbox') box.checked = false;
+      else box.value = '';
+    });
     redraw();
     save();
   });
