@@ -64,12 +64,13 @@
   <label>Time<input type="time" data-target="vTime" data-max="88"></label>
   <label>Station From<input data-target="vStation" data-max="150"></label>
   <label>Date<input type="date" data-target="vDate" data-max="150"></label>
-  <label class="wide">Originator's No<textarea id="tOrig" rows="3" autocapitalize="characters" spellcheck="false"></textarea></label>
+  <label class="wide">Message To<textarea id="tOrig" rows="3" autocapitalize="characters" spellcheck="false"></textarea></label>
   <label class="wide">Message No<textarea id="tMsg" rows="3"></textarea></label>
   <label class="wide">Details<textarea id="tDetails" rows="10"></textarea></label>
   <label class="switch">ENSILE বসবে?
     <input type="checkbox" id="tEnsile" role="switch"><span class="track"></span><span class="state"></span>
   </label>
+  <label class="wide">নাম ও পদবী (ENSILE-এর ওপরে বসবে)<textarea id="tSign" rows="3"></textarea></label>
   <div id="warn" role="alert"></div>
   <div class="buttons">
     <button type="button" onclick="window.print()">🖨️ প্রিন্ট করুন</button>
@@ -215,10 +216,26 @@
         });
       });
     });
+    // Name and designation: centred lines in the rows just above ENSILE
+    var sign = [];
+    var signText = document.getElementById('tSign').value.replace(/\s+$/, '');
+    if (signText) {
+      signText.split('\n').forEach(function (row) { sign = sign.concat(wrap(row, 420)); });
+    }
+    var signTop = 696 - step * sign.length;
+    var drawn = sign.map(function (line, i) {
+      var el = addLine(line, 0, signTop + step * i);
+      el.setAttribute('class', 'c');
+      return el;
+    });
+    var widest = Math.max.apply(null, [0].concat(drawn.map(function (el) { return el.getComputedTextLength(); })));
+    var centre = Math.min(935, 1055 - widest / 2);   // under ENSILE's centre, kept on the paper
+    drawn.forEach(function (el) { el.setAttribute('x', centre); });
     var ensile = document.getElementById('tEnsile').checked;
     document.getElementById('ensile').setAttribute('display', ensile ? 'inline' : 'none');
     // The bottom box starts at 704; ENSILE takes the row at 696
-    warn.textContent = last <= (ensile ? 658 : 696) ? '' : 'লেখা এক পাতায় ধরছে না, কিছু অংশ কমান।';
+    var limit = sign.length ? signTop - step : (ensile ? 658 : 696);
+    warn.textContent = last <= limit ? '' : 'লেখা এক পাতায় ধরছে না, কিছু অংশ কমান।';
   }
 
   document.querySelectorAll('input[data-target]').forEach(function (input) {
