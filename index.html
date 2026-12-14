@@ -1,3 +1,5 @@
+Index
+ · HTML
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -12,7 +14,7 @@
   label { display: block; font-size: 14px; font-weight: bold; }
   input { display: block; width: 100%; margin-top: 4px; padding: 8px; font-size: 16px; border: 1px solid #888; border-radius: 4px; }
   textarea { display: block; width: 100%; margin-top: 4px; padding: 8px; font: 16px/1.4 Calibri, Carlito, "Noto Sans Bengali", Arial, sans-serif; border: 1px solid #888; border-radius: 4px; resize: vertical; }
-  #tOrig { text-transform: uppercase; }
+  #tOrig, input[data-upper] { text-transform: uppercase; }
   .wide, #warn { grid-column: 1 / -1; }
   #warn { color: #b00020; font-weight: bold; }
   #warn:empty { display: none; }
@@ -40,7 +42,7 @@
   svg text { font-size: 24px; fill: #000; stroke: #000; stroke-width: 0.45px; }
   svg .c { text-anchor: middle; }
   svg .end { text-anchor: end; }
-
+ 
   @page { size: 230mm 185mm; margin: 5mm; }
   @media print {
     body { padding: 0; background: #fff; }
@@ -52,7 +54,7 @@
 </style>
 </head>
 <body>
-
+ 
 <div class="panel">
   <div id="inApp" role="alert" hidden>
     <p>ফেসবুক/মেসেঞ্জারের ভেতরে <b>প্রিন্ট ও JPEG সেভ কাজ করে না</b>। পেইজটি Chrome বা Safari-তে খুলুন।</p>
@@ -60,9 +62,9 @@
     <button type="button" id="copyLink">🔗 লিংক কপি করুন</button>
     <p>বাটনে কাজ না হলে ওপরের কোণের <b>⋮</b> বা <b>⋯</b> চেপে <b>Open in browser</b> বেছে নিন।</p>
   </div>
-  <label>Class<input data-target="vClass" data-max="88"></label>
+  <label>Class<input data-target="vClass" data-upper autocapitalize="characters" data-max="88"></label>
   <label>Time<input type="time" data-target="vTime" data-max="88"></label>
-  <label>Station From<input data-target="vStation" data-max="150"></label>
+  <label>Station From<input data-target="vStation" data-upper autocapitalize="characters" data-max="150"></label>
   <label>Date<input type="date" data-target="vDate" data-max="150"></label>
   <label class="wide">Message To<textarea id="tOrig" rows="3" autocapitalize="characters" spellcheck="false"></textarea></label>
   <label class="wide">Message No<textarea id="tMsg" rows="3"></textarea></label>
@@ -78,7 +80,7 @@
     <button type="button" id="clearAll">🗑️ সব মুছুন</button>
   </div>
 </div>
-
+ 
 <div class="sheet">
 <svg viewBox="0 0 1062 840" xmlns="http://www.w3.org/2000/svg">
   <text x="450" y="30" class="c">BANGLADESH RAILWAY</text>
@@ -122,7 +124,7 @@
   <text x="796" y="752" class="c">NOT TO BE TELEGRAPHED</text>
   <text x="570" y="790">Signature</text>
   <text x="570" y="816">Address</text>
-
+ 
   <!-- Typed values -->
   <text id="vClass" class="c" x="107" y="120"></text>
   <text id="vTime" class="c" x="107" y="148"></text>
@@ -138,12 +140,12 @@
   </g>
 </svg>
 </div>
-
+ 
 <script>
   var NS = 'http://www.w3.org/2000/svg';
   var body = document.getElementById('body');
   var warn = document.getElementById('warn');
-
+ 
   // Single-line boxes
   function updateField(input) {
     var out = document.getElementById(input.dataset.target);
@@ -151,6 +153,7 @@
     var value = input.value;
     // The date picker gives YYYY-MM-DD; print it as DD-MM-YYYY
     if (input.type === 'date') value = value.split('-').reverse().join('-');
+    if (input.hasAttribute('data-upper')) value = value.toUpperCase();
     out.textContent = value;
     out.removeAttribute('textLength');
     out.removeAttribute('lengthAdjust');
@@ -159,7 +162,7 @@
       out.setAttribute('lengthAdjust', 'spacingAndGlyphs');
     }
   }
-
+ 
   function addLine(text, x, y) {
     var el = document.createElementNS(NS, 'text');
     el.setAttribute('x', x);
@@ -168,7 +171,7 @@
     body.appendChild(el);
     return el;
   }
-
+ 
   // Break one typed row into as many paper rows as it needs
   function wrap(row, maxWidth) {
     var probe = addLine('', 0, 0);
@@ -190,7 +193,7 @@
     probe.remove();
     return lines;
   }
-
+ 
   // Originator's No, Message No and Details, each on the next row
   function updateBody() {
     var label = document.getElementById('origLabel');
@@ -237,7 +240,7 @@
     var limit = sign.length ? signTop - step : (ensile ? 658 : 696);
     warn.textContent = last <= limit ? '' : 'লেখা এক পাতায় ধরছে না, কিছু অংশ কমান।';
   }
-
+ 
   document.querySelectorAll('input[data-target]').forEach(function (input) {
     input.addEventListener('input', function () { updateField(input); });
     input.addEventListener('change', function () { updateField(input); });
@@ -255,7 +258,7 @@
   document.getElementById('tEnsile').addEventListener('change', updateBody);
   updateBody();
   document.fonts.ready.then(updateBody);
-
+ 
   // Save the form as one 23 cm x 18.5 cm JPEG (300 dpi)
   document.getElementById('saveJpg').addEventListener('click', function () {
     var svg = document.querySelector('.sheet svg');
@@ -267,7 +270,7 @@
     style.textContent = 'text{font-family:' + getComputedStyle(document.body).fontFamily +
       ';font-size:24px;fill:#000;stroke:#000;stroke-width:0.45px}.c{text-anchor:middle}.end{text-anchor:end}#body{white-space:pre}';
     copy.insertBefore(style, copy.firstChild);
-
+ 
     var img = new Image();
     img.onload = function () {
       var canvas = document.createElement('canvas');
@@ -298,7 +301,7 @@
     img.src = 'data:image/svg+xml;charset=utf-8,' +
       encodeURIComponent(new XMLSerializer().serializeToString(copy));
   });
-
+ 
   // Keep the typed text on this phone, so a refresh or restart does not lose it
   var KEY = 'brTelegramForm';
   var boxes = Array.from(document.querySelectorAll('.panel input, .panel textarea'));
@@ -323,7 +326,7 @@
     box.addEventListener('input', save);
     box.addEventListener('change', save);
   });
-
+ 
   // Two taps to clear, so one accidental tap loses nothing
   var clearButton = document.getElementById('clearAll'), timer;
   clearButton.addEventListener('click', function () {
@@ -342,7 +345,7 @@
     redraw();
     save();
   });
-
+ 
   // Facebook, Messenger and Instagram open links in their own browser, which blocks saving and printing
   var ua = navigator.userAgent;
   if (/FBAN|FBAV|FB_IAB|FBIOS|Instagram/.test(ua)) {
