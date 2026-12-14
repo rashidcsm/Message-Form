@@ -41,13 +41,13 @@
   svg .c { text-anchor: middle; }
   svg .end { text-anchor: end; }
 
-  @page { size: landscape; margin: 5mm; }
+  @page { size: 230mm 185mm; margin: 5mm; }
   @media print {
     body { padding: 0; background: #fff; }
     .panel { display: none; }
     .sheet { max-width: none; margin: 0; }
     .sheet { padding: 0; }
-    svg { width: 100%; height: 99vh; }   /* fits A4 or Letter */
+    svg { width: 100%; height: 99vh; }   /* paper: 23 cm x 18.5 cm */
   }
 </style>
 </head>
@@ -79,7 +79,7 @@
 </div>
 
 <div class="sheet">
-<svg viewBox="0 0 1062 756" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="0 0 1062 840" xmlns="http://www.w3.org/2000/svg">
   <text x="505" y="30" class="c">BANGLADESH RAILWAY</text>
   <text x="505" y="58" class="c">IS THIS TELEGRAM. NECESSARY. IF SO MAKE IT SHORT</text>
   <text x="815" y="28">B.R.SN-243</text>
@@ -89,9 +89,9 @@
     <path d="M815 40H940" stroke-dasharray="4 2"/>
     <path d="M1 84.5H1061V214.5H1Z M1 162.5H1061"/>
     <path d="M152.5 84V162 M304.5 84V214 M455.5 84V162 M607.5 84V214 M772.5 84V214 M909.5 84V162 M152 109.5H455"/>
-    <path d="M1 620.5H1061V742H1Z M531.5 620V742"/>
+    <path d="M1 704.5H1061V826H1Z M531.5 704V826"/>
     <path d="M68 123.5H146 M68 151.5H146 M533 123.5H600 M556 151.5H600 M648 134.5H764 M648 159.5H764 M813 134.5H902 M813 159.5H902 M950 134.5H1054 M950 159.5H1054"/>
-    <path stroke-dasharray="4 2" d="M40 682H490 M155 705H490 M170 731H490 M685 705H1020 M670 731H1020"/>
+    <path stroke-dasharray="4 2" d="M40 766H490 M155 789H490 M170 815H490 M685 789H1020 M670 815H1020"/>
   </g>
   <text x="8" y="120">Class</text>
   <text x="8" y="148">Time</text>
@@ -113,14 +113,14 @@
   <text x="689" y="194" class="c">Group</text>
   <text x="916" y="194" class="c">Office Stamp</text>
   <text x="82" y="240" id="origLabel">Originator’s No</text>
-  <text x="266" y="644" class="c">ORIGINATOR’S SECURITY CLASSIFICATION</text>
-  <text x="266" y="668" class="c">AND DTG (DATE TIME GROUP)</text>
-  <text x="40" y="706">Signature</text>
-  <text x="40" y="732">Designation</text>
-  <text x="796" y="644" class="c">FOR PAID TELEGRAMS ONLY</text>
-  <text x="796" y="668" class="c">NOT TO BE TELEGRAPHED</text>
-  <text x="570" y="706">Signature</text>
-  <text x="570" y="732">Address</text>
+  <text x="266" y="728" class="c">ORIGINATOR’S SECURITY CLASSIFICATION</text>
+  <text x="266" y="752" class="c">AND DTG (DATE TIME GROUP)</text>
+  <text x="40" y="790">Signature</text>
+  <text x="40" y="816">Designation</text>
+  <text x="796" y="728" class="c">FOR PAID TELEGRAMS ONLY</text>
+  <text x="796" y="752" class="c">NOT TO BE TELEGRAPHED</text>
+  <text x="570" y="790">Signature</text>
+  <text x="570" y="816">Address</text>
 
   <!-- Typed values -->
   <text id="vClass" class="c" x="107" y="120"></text>
@@ -128,12 +128,12 @@
   <text id="vStation" class="c" x="228" y="145"></text>
   <text id="vDate" class="c" x="380" y="145"></text>
   <!-- Ruled rows, one under each line of text -->
-  <path d="M1 247.5H1061 M1 275.5H1061 M1 303.5H1061 M1 331.5H1061 M1 359.5H1061 M1 387.5H1061 M1 415.5H1061 M1 443.5H1061 M1 471.5H1061 M1 499.5H1061 M1 527.5H1061 M1 555.5H1061 M1 583.5H1061 M1 611.5H1061" stroke="#666" stroke-width="1.5" stroke-dasharray="8 5" fill="none"/>
+  <path d="M1 247.5H1061 M1 275.5H1061 M1 303.5H1061 M1 331.5H1061 M1 359.5H1061 M1 387.5H1061 M1 415.5H1061 M1 443.5H1061 M1 471.5H1061 M1 499.5H1061 M1 527.5H1061 M1 555.5H1061 M1 583.5H1061 M1 611.5H1061 M1 639.5H1061 M1 667.5H1061 M1 695.5H1061" stroke="#666" stroke-width="1.5" stroke-dasharray="8 5" fill="none"/>
   <g id="body"></g>
   <!-- ENSILE: one row above the bottom box -->
   <g id="ensile" display="none">
-    <path d="M1 606.5H902" stroke="#000" stroke-width="2" fill="none"/>
-    <text x="975" y="604" class="end">ENSILE</text>
+    <path d="M1 690.5H902" stroke="#000" stroke-width="2" fill="none"/>
+    <text x="975" y="688" class="end">ENSILE</text>
   </g>
 </svg>
 </div>
@@ -217,8 +217,8 @@
     });
     var ensile = document.getElementById('tEnsile').checked;
     document.getElementById('ensile').setAttribute('display', ensile ? 'inline' : 'none');
-    // The bottom box starts at 620; ENSILE takes the row at 604
-    warn.textContent = last <= (ensile ? 576 : 604) ? '' : 'লেখা এক পাতায় ধরছে না, কিছু অংশ কমান।';
+    // The bottom box starts at 704; ENSILE takes the row at 688
+    warn.textContent = last <= (ensile ? 660 : 688) ? '' : 'লেখা এক পাতায় ধরছে না, কিছু অংশ কমান।';
   }
 
   document.querySelectorAll('input[data-target]').forEach(function (input) {
@@ -239,12 +239,12 @@
   updateBody();
   document.fonts.ready.then(updateBody);
 
-  // Save the form as one landscape A4 JPEG (300 dpi)
+  // Save the form as one 23 cm x 18.5 cm JPEG (300 dpi)
   document.getElementById('saveJpg').addEventListener('click', function () {
     var svg = document.querySelector('.sheet svg');
     var copy = svg.cloneNode(true);
     copy.setAttribute('width', 1062);
-    copy.setAttribute('height', 756);
+    copy.setAttribute('height', 840);
     // Page styles do not travel with the image, so put them inside the copy
     var style = document.createElementNS(NS, 'style');
     style.textContent = 'text{font-family:' + getComputedStyle(document.body).fontFamily +
@@ -254,14 +254,14 @@
     var img = new Image();
     img.onload = function () {
       var canvas = document.createElement('canvas');
-      canvas.width = 3508;
-      canvas.height = 2480;
+      canvas.width = 2717;
+      canvas.height = 2185;
       var ctx = canvas.getContext('2d');
       ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      var width = canvas.width - 2 * 94;          // 8 mm side margins
-      var height = width * 756 / 1062;            // centred: equal space above and below
-      ctx.drawImage(img, 94, (canvas.height - height) / 2, width, height);
+      var width = canvas.width - 2 * 59;          // 5 mm side margins
+      var height = width * 840 / 1062;            // centred: equal space above and below
+      ctx.drawImage(img, 59, (canvas.height - height) / 2, width, height);
       // Inside an App Inventor WebViewer: hand the picture to the app as Base64
       if (window.AppInventor) {
         window.AppInventor.setWebViewString(canvas.toDataURL('image/jpeg', 0.95).split(',')[1]);
