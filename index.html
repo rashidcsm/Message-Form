@@ -235,6 +235,11 @@
     drawn.forEach(function (el) { el.setAttribute('x', centre); });
     var ensile = document.getElementById('tEnsile').checked;
     document.getElementById('ensile').setAttribute('display', ensile ? 'inline' : 'none');
+    if (ensile) {
+      // End the line just before the word; its width differs from phone to phone
+      var word = document.querySelector('#ensile text');
+      document.querySelector('#ensile path').setAttribute('d', 'M1 698.5H' + (975 - word.getComputedTextLength() - 10));
+    }
     // The bottom box starts at 704; ENSILE takes the row at 696
     var limit = sign.length ? signTop - step : (ensile ? 658 : 696);
     warn.textContent = last <= limit ? '' : 'লেখা এক পাতায় ধরছে না, কিছু অংশ কমান।';
