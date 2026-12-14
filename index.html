@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BR Telegram Form</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #e9e9e9; font-family: Calibri, Carlito, "Noto Sans Bengali", Arial, sans-serif; }
+  .panel, .sheet { max-width: 1100px; margin: 0 auto 16px; background: #fff; }
+  .panel { padding: 16px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  label { display: block; font-size: 14px; font-weight: bold; }
+  input { display: block; width: 100%; margin-top: 4px; padding: 8px; font-size: 16px; border: 1px solid #888; border-radius: 4px; }
+  textarea { display: block; width: 100%; margin-top: 4px; padding: 8px; font: 16px/1.4 Calibri, Carlito, "Noto Sans Bengali", Arial, sans-serif; border: 1px solid #888; border-radius: 4px; resize: vertical; }
+  #tOrig, input[data-upper] { text-transform: uppercase; }
+  .wide, #warn { grid-column: 1 / -1; }
+  #warn { color: #b00020; font-weight: bold; }
+  #warn:empty { display: none; }
+  #body { white-space: pre; }
+  #body tspan { font-size: inherit; }
+  button { align-self: end; padding: 10px; font-size: 16px; font-weight: bold; background: #0b6b3a; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+  .buttons { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .buttons button { width: 100%; }
+  .buttons button[hidden] { display: none; }
+  @media screen and (min-width: 600px) { .buttons { grid-template-columns: repeat(3, 1fr); } }
+  #inApp { grid-column: 1 / -1; padding: 12px; background: #fff3cd; border: 1px solid #c9a227; border-radius: 4px; }
+  #inApp[hidden] { display: none; }
+  #inApp p { margin: 0 0 8px; }
+  #inApp button { width: 100%; margin-bottom: 8px; }
+  .switch { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 16px; cursor: pointer; position: relative; }
+  .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .track { width: 52px; height: 28px; border-radius: 14px; background: #999; position: relative; transition: background .2s; }
+  .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .switch input:checked + .track { background: #0b6b3a; }
+  .switch input:checked + .track::after { left: 27px; }
+  .switch input:focus-visible + .track { outline: 2px solid #000; }
+  .state::after { content: "না"; }
+  .switch input:checked ~ .state::after { content: "হ্যাঁ"; }
+  .sheet { padding: 18px; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-size: 24px; fill: #000; stroke: #000; stroke-width: 0.45px; }
+  svg .c { text-anchor: middle; }
+  svg .end { text-anchor: end; }
+
+  @page { size: 230mm 185mm; margin: 5mm; }
+  @media print {
+    body { padding: 0; background: #fff; }
+    .panel { display: none; }
+    .sheet { max-width: none; margin: 0; }
+    .sheet { padding: 0; }
+    svg { width: 100%; max-width: 220mm; height: auto; margin: 0 auto; break-inside: avoid; }   /* 22 cm wide, smaller if the paper is narrower */
+  }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <div id="inApp" role="alert" hidden>
+    <p>ফেসবুক/মেসেঞ্জারের ভেতরে <b>প্রিন্ট ও JPEG সেভ কাজ করে না</b>। পেইজটি Chrome বা Safari-তে খুলুন।</p>
+    <button type="button" id="openChrome">🌐 Chrome-এ খুলুন</button>
+    <button type="button" id="copyLink">🔗 লিংক কপি করুন</button>
+    <p>বাটনে কাজ না হলে ওপরের কোণের <b>⋮</b> বা <b>⋯</b> চেপে <b>Open in browser</b> বেছে নিন।</p>
+  </div>
+  <label>Class<input data-target="vClass" data-upper autocapitalize="characters" data-max="88"></label>
+  <label>Time<input type="time" data-target="vTime" data-max="88"></label>
+  <label>Station From<input data-target="vStation" data-upper autocapitalize="characters" data-max="150"></label>
+  <label>Date<input type="date" data-target="vDate" data-max="150"></label>
+  <label class="wide">Message To<textarea id="tOrig" rows="3" autocapitalize="characters" spellcheck="false"></textarea></label>
+  <label class="wide">Message No<textarea id="tMsg" rows="3"></textarea></label>
+  <label class="wide">Details<textarea id="tDetails" rows="10"></textarea></label>
+  <label class="switch">ENSILE বসবে?
+    <input type="checkbox" id="tEnsile" role="switch"><span class="track"></span><span class="state"></span>
+  </label>
+  <label class="wide">নাম ও পদবী (ENSILE-এর ওপরে বসবে)<textarea id="tSign" rows="3"></textarea></label>
+  <div id="warn" role="alert"></div>
+  <div class="buttons">
+    <button type="button" onclick="window.print()">🖨️ প্রিন্ট করুন</button>
+    <button type="button" id="saveJpg">💾 JPEG সেভ করুন</button>
+    <button type="button" id="clearAll">🗑️ সব মুছুন</button>
+  </div>
+</div>
+
+<div class="sheet">
+<svg viewBox="0 0 1062 840" xmlns="http://www.w3.org/2000/svg">
+  <text x="450" y="30" class="c">BANGLADESH RAILWAY</text>
+  <text x="450" y="58" class="c">IS THIS TELEGRAM. NECESSARY. IF SO MAKE IT SHORT</text>
+  <text x="850" y="26" class="c">B.R.SN-243</text>
+  <text x="1061" y="47" class="end">(Combined)</text>
+  <text x="850" y="66" class="c">L.T.1</text>
+  <g stroke="#000" stroke-width="1" fill="none">
+    <path d="M780 38.5H920" stroke-width="1.5"/>
+    <path d="M1 84.5H1061V214.5H1Z M1 162.5H1061"/>
+    <path d="M152.5 84V162 M304.5 84V214 M455.5 84V162 M607.5 84V214 M772.5 84V214 M909.5 84V162 M152 109.5H455"/>
+    <path d="M1 704.5H1061V826H1Z M531.5 704V826"/>
+    <path d="M68 123.5H146 M68 151.5H146 M533 123.5H600 M556 151.5H600 M648 134.5H764 M648 159.5H764 M813 134.5H902 M813 159.5H902 M950 134.5H1054 M950 159.5H1054"/>
+    <path stroke-dasharray="4 2" d="M40 766H490 M155 789H490 M170 815H490 M685 789H1020 M670 815H1020"/>
+  </g>
+  <text x="8" y="120">Class</text>
+  <text x="8" y="148">Time</text>
+  <text x="228" y="103" class="c">Station From</text>
+  <text x="380" y="103" class="c">Date</text>
+  <text x="463" y="120">Words</text>
+  <text x="463" y="148">Charges</text>
+  <text x="614" y="106">Recd. from</text>
+  <text x="614" y="131">At</text>
+  <text x="614" y="156">By</text>
+  <text x="779" y="106">Sent to</text>
+  <text x="779" y="131">At</text>
+  <text x="779" y="156">By</text>
+  <text x="916" y="106">Sent to</text>
+  <text x="916" y="131">At</text>
+  <text x="916" y="156">By</text>
+  <text x="152" y="194" class="c">Persons to and full address</text>
+  <text x="455" y="194" class="c">Service instructions</text>
+  <text x="689" y="194" class="c">Group</text>
+  <text x="916" y="194" class="c">Office Stamp</text>
+  <text x="82" y="240" id="origLabel">Originator’s No</text>
+  <text x="266" y="728" class="c">ORIGINATOR’S SECURITY CLASSIFICATION</text>
+  <text x="266" y="752" class="c">AND DTG (DATE TIME GROUP)</text>
+  <text x="40" y="790">Signature</text>
+  <text x="40" y="816">Designation</text>
+  <text x="796" y="728" class="c">FOR PAID TELEGRAMS ONLY</text>
+  <text x="796" y="752" class="c">NOT TO BE TELEGRAPHED</text>
+  <text x="570" y="790">Signature</text>
+  <text x="570" y="816">Address</text>
+
+  <!-- Typed values -->
+  <text id="vClass" class="c" x="107" y="120"></text>
+  <text id="vTime" class="c" x="107" y="148"></text>
+  <text id="vStation" class="c" x="228" y="145"></text>
+  <text id="vDate" class="c" x="380" y="145"></text>
+  <!-- Ruled rows, one under each line of text -->
+  <path d="M1 247.5H1061 M1 285.5H1061 M1 323.5H1061 M1 361.5H1061 M1 399.5H1061 M1 437.5H1061 M1 475.5H1061 M1 513.5H1061 M1 551.5H1061 M1 589.5H1061 M1 627.5H1061 M1 665.5H1061" stroke="#666" stroke-width="1.5" stroke-dasharray="8 5" fill="none"/>
+  <g id="body"></g>
+  <!-- ENSILE: one row above the bottom box -->
+  <g id="ensile" display="none">
+    <path d="M1 698.5H902" stroke="#000" stroke-width="2" fill="none"/>
+    <text x="975" y="696" class="end">ENSILE</text>
+  </g>
+</svg>
+</div>
+
+<script>
+  var NS = 'http://www.w3.org/2000/svg';
+  var body = document.getElementById('body');
+  var warn = document.getElementById('warn');
+
+  // Single-line boxes
+  function updateField(input) {
+    var out = document.getElementById(input.dataset.target);
+    var max = Number(input.dataset.max);
+    var value = input.value;
+    // The date picker gives YYYY-MM-DD; print it as DD-MM-YYYY
+    if (input.type === 'date') value = value.split('-').reverse().join('-');
+    if (input.hasAttribute('data-upper')) value = value.toUpperCase();
+    out.textContent = value;
+    out.removeAttribute('textLength');
+    out.removeAttribute('lengthAdjust');
+    if (out.getComputedTextLength() > max) {
+      out.setAttribute('textLength', max);
+      out.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+    }
+  }
+
+  function addLine(text, x, y) {
+    var el = document.createElementNS(NS, 'text');
+    el.setAttribute('x', x);
+    el.setAttribute('y', y);
+    el.textContent = text;
+    body.appendChild(el);
+    return el;
+  }
+
+  // Break one typed row into as many paper rows as it needs
+  function wrap(row, maxWidth) {
+    var probe = addLine('', 0, 0);
+    function fits(t) {
+      probe.textContent = t;
+      return probe.getComputedTextLength() <= maxWidth;
+    }
+    var lines = [], line = '';
+    row.split(/(\s+)/).forEach(function (word) {
+      if (fits(line + word)) { line += word; return; }
+      if (line.trim()) { lines.push(line.trimEnd()); line = ''; }
+      if (!word.trim()) return;
+      Array.from(word).forEach(function (ch) {
+        if (line && !fits(line + ch)) { lines.push(line); line = ''; }
+        line += ch;
+      });
+    });
+    lines.push(line);
+    probe.remove();
+    return lines;
+  }
+
+  // Originator's No, Message No and Details, each on the next row
+  function updateBody() {
+    var label = document.getElementById('origLabel');
+    var origX = 82 + label.getComputedTextLength() + 12;
+    var blocks = [
+      { text: document.getElementById('tOrig').value.toUpperCase(), x: origX },
+      { text: document.getElementById('tMsg').value, x: 1 },
+      { text: document.getElementById('tDetails').value, x: 1 }
+    ];
+    var step = 38, y = 240, last = 240;   // 12 rows of 38 down to the bottom box
+    body.textContent = '';
+    blocks.forEach(function (block, n) {
+      var text = block.text.replace(/\s+$/, '');
+      if (!text) {
+        if (n === 0) y += step;   // keep the row beside the label free
+        return;
+      }
+      text.split('\n').forEach(function (row) {
+        wrap(row, 1061 - block.x).forEach(function (line) {
+          addLine(line, block.x, y);
+          last = y;
+          y += step;
+        });
+      });
+    });
+    // Name and designation: centred lines in the rows just above ENSILE
+    var sign = [];
+    var signText = document.getElementById('tSign').value.replace(/\s+$/, '');
+    if (signText) {
+      signText.split('\n').forEach(function (row) { sign = sign.concat(wrap(row, 420)); });
+    }
+    var signTop = 696 - step * sign.length;
+    var drawn = sign.map(function (line, i) {
+      var el = addLine(line, 0, signTop + step * i);
+      el.setAttribute('class', 'c');
+      return el;
+    });
+    var widest = Math.max.apply(null, [0].concat(drawn.map(function (el) { return el.getComputedTextLength(); })));
+    var centre = Math.min(935, 1055 - widest / 2);   // under ENSILE's centre, kept on the paper
+    drawn.forEach(function (el) { el.setAttribute('x', centre); });
+    var ensile = document.getElementById('tEnsile').checked;
+    document.getElementById('ensile').setAttribute('display', ensile ? 'inline' : 'none');
+    // The bottom box starts at 704; ENSILE takes the row at 696
+    var limit = sign.length ? signTop - step : (ensile ? 658 : 696);
+    warn.textContent = last <= limit ? '' : 'লেখা এক পাতায় ধরছে না, কিছু অংশ কমান।';
+  }
+
+  document.querySelectorAll('input[data-target]').forEach(function (input) {
+    input.addEventListener('input', function () { updateField(input); });
+    input.addEventListener('change', function () { updateField(input); });
+    if (input.type === 'date' || input.type === 'time') {
+      // Open the picker on a click anywhere in the box
+      input.addEventListener('click', function () {
+        try { input.showPicker(); } catch (e) {}
+      });
+    }
+    updateField(input);
+  });
+  document.querySelectorAll('textarea').forEach(function (area) {
+    area.addEventListener('input', updateBody);
+  });
+  document.getElementById('tEnsile').addEventListener('change', updateBody);
+  updateBody();
+  document.fonts.ready.then(updateBody);
+
+  // Save the form as one 23 cm x 18.5 cm JPEG (300 dpi)
+  document.getElementById('saveJpg').addEventListener('click', function () {
+    var svg = document.querySelector('.sheet svg');
+    var copy = svg.cloneNode(true);
+    copy.setAttribute('width', 1062);
+    copy.setAttribute('height', 840);
+    // Page styles do not travel with the image, so put them inside the copy
+    var style = document.createElementNS(NS, 'style');
+    style.textContent = 'text{font-family:' + getComputedStyle(document.body).fontFamily +
+      ';font-size:24px;fill:#000;stroke:#000;stroke-width:0.45px}.c{text-anchor:middle}.end{text-anchor:end}#body{white-space:pre}';
+    copy.insertBefore(style, copy.firstChild);
+
+    var img = new Image();
+    img.onload = function () {
+      var canvas = document.createElement('canvas');
+      canvas.width = 2717;
+      canvas.height = 2185;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      var width = canvas.width - 2 * 59;          // 5 mm side margins
+      var height = width * 840 / 1062;            // centred: equal space above and below
+      ctx.drawImage(img, 59, (canvas.height - height) / 2, width, height);
+      // Inside an App Inventor WebViewer: hand the picture to the app as Base64
+      if (window.AppInventor) {
+        window.AppInventor.setWebViewString(canvas.toDataURL('image/jpeg', 0.95).split(',')[1]);
+        return;
+      }
+      canvas.toBlob(function (blob) {
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        var date = document.getElementById('vDate').textContent;
+        link.download = 'BR Telegram' + (date ? ' ' + date : '') + '.jpeg';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
+      }, 'image/jpeg', 0.95);
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' +
+      encodeURIComponent(new XMLSerializer().serializeToString(copy));
+  });
+
+  // Keep the typed text on this phone, so a refresh or restart does not lose it
+  var KEY = 'brTelegramForm';
+  var boxes = Array.from(document.querySelectorAll('.panel input, .panel textarea'));
+  function keyOf(box) { return box.id || box.dataset.target; }
+  function redraw() {
+    document.querySelectorAll('input[data-target]').forEach(updateField);
+    updateBody();
+  }
+  function save() {
+    var data = {};
+    boxes.forEach(function (box) { data[keyOf(box)] = box.type === 'checkbox' ? box.checked : box.value; });
+    // Inside the app: keep WebViewString up to date, ready for the button that opens Chrome
+    if (window.AppInventor) window.AppInventor.setWebViewString(encodeURIComponent(JSON.stringify(data)));
+    try { localStorage.setItem(KEY, JSON.stringify(data)); }
+    catch (e) { warn.textContent = 'এই ব্রাউজারে লেখা সংরক্ষণ করা যাচ্ছে না।'; }
+  }
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY)) || {};
+    boxes.forEach(function (box) { if (box.type === 'checkbox') box.checked = !!saved[keyOf(box)];
+      else box.value = saved[keyOf(box)] || ''; });
+    redraw();
+  } catch (e) {}
+  boxes.forEach(function (box) {
+    box.addEventListener('input', save);
+    box.addEventListener('change', save);
+  });
+
+  // Two taps to clear, so one accidental tap loses nothing
+  var clearButton = document.getElementById('clearAll'), timer;
+  clearButton.addEventListener('click', function () {
+    var label = '🗑️ সব মুছুন';
+    clearTimeout(timer);
+    if (clearButton.textContent === label) {
+      clearButton.textContent = 'নিশ্চিত? আবার চাপুন';
+      timer = setTimeout(function () { clearButton.textContent = label; }, 3000);
+      return;
+    }
+    clearButton.textContent = label;
+    boxes.forEach(function (box) {
+      if (box.type === 'checkbox') box.checked = false;
+      else box.value = '';
+    });
+    redraw();
+    save();
+  });
+
+  // Facebook, Messenger and Instagram open links in their own browser, which blocks saving and printing
+  var ua = navigator.userAgent;
+  if (/FBAN|FBAV|FB_IAB|FBIOS|Instagram/.test(ua)) {
+    var box = document.getElementById('inApp');
+    box.hidden = false;
+    var chrome = document.getElementById('openChrome');
+    if (!/Android/.test(ua)) chrome.hidden = true;
+    chrome.addEventListener('click', function () {
+      location.href = 'intent://' + location.host + location.pathname +
+        '#Intent;scheme=https;package=com.android.chrome;end';
+    });
+    document.getElementById('copyLink').addEventListener('click', function () {
+      var button = this;
+      var url = location.href.split('#')[0];
+      function failed() { window.prompt('লিংকটি কপি করুন', url); }
+      if (!navigator.clipboard) return failed();
+      navigator.clipboard.writeText(url).then(function () {
+        button.textContent = '✅ কপি হয়েছে, Chrome-এ পেস্ট করুন';
+      }, failed);
+    });
+  }
+
+  if (window.AppInventor) {
+    // Print and JPEG do not work inside the app; both are done in Chrome
+    document.querySelector('.buttons button[onclick]').hidden = true;
+    document.getElementById('saveJpg').hidden = true;
+    save();
+  } else {
+    // Text sent from the app: .../#d=<WebViewString>&print=1
+    var sent = location.hash.match(/^#d=([^&]+)(&print=1)?/);
+    if (sent) {
+      try {
+        var received = JSON.parse(decodeURIComponent(sent[1]));
+        boxes.forEach(function (box) {
+          if (box.type === 'checkbox') box.checked = !!received[keyOf(box)];
+          else box.value = received[keyOf(box)] || '';
+        });
+        redraw();
+        save();
+        history.replaceState(null, '', location.pathname + location.search);
+        if (sent[2]) document.fonts.ready.then(function () { setTimeout(window.print.bind(window), 500); });
+      } catch (e) {
+        warn.textContent = 'অ্যাপ থেকে পাঠানো লেখা পড়া যায়নি।';
+      }
+    }
+  }
+
+  // Online copy only: save the page in the browser for offline use
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+</script>
+</body>
+</html>
